@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html data-theme="light">
+<head>
+  <title>Login System</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- ✨ Loading Overlay -->
+  <div class="loader-overlay" id="loader">
+    <div class="spinner"></div>
+  </div>
+
+  <!-- 🌙 Theme Toggle -->
+  <button class="theme-toggle" id="themeBtn" onclick="toggleTheme()">🌙</button>
+
+  <div class="box">
+    <h2>Welcome Back 🎉</h2>
+
+    <input type="email" id="email" placeholder="Email">
+    <input type="password" id="password" placeholder="Password">
+
+    <!-- 🔐 Remember Me -->
+    <div class="remember-me">
+      <input type="checkbox" id="rememberMe">
+      <label for="rememberMe">Remember me</label>
+    </div>
+
+    <button class="btn-login" onclick="login()">Login</button>
+    <button class="btn-signup" onclick="signup()">Signup</button>
+
+    <hr>
+
+    <button class="google-btn" onclick="googleLogin()">
+      <img src="https://www.svgrepo.com/show/475656/google-color.svg" width="18" style="vertical-align:middle; margin-right:8px">
+      Login with Google
+    </button>
+  </div>
+
+  <script>
+    const savedTheme = localStorage.getItem('theme') || 'light';
+    document.documentElement.setAttribute('data-theme', savedTheme);
+
+    function toggleTheme() {
+      const current = document.documentElement.getAttribute('data-theme');
+      const next = current === 'light' ? 'dark' : 'light';
+      document.documentElement.setAttribute('data-theme', next);
+      localStorage.setItem('theme', next);
+      document.getElementById('themeBtn').textContent = next === 'dark' ? '☀️' : '🌙';
+    }
+
+    document.getElementById('themeBtn').textContent = savedTheme === 'dark' ? '☀️' : '🌙';
+  </script>
+  <footer>
+  <p>© 2026 shahriarevan.com | All Rights Reserved</p>
+  <div class="visitor-box"></div>
+</footer>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html data-theme="light">
+<head>
+  <title>Dashboard</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- ✨ Loading Overlay -->
+  <div class="loader-overlay" id="loader">
+    <div class="spinner"></div>
+  </div>
+
+  <!-- 🌙 Theme Toggle -->
+  <button class="theme-toggle" id="themeBtn" onclick="toggleTheme()">🌙</button>
+
+  <div class="box">
+
+    <!-- 👤 Profile Image -->
+    <img id="userPhoto" class="profile-img" src="" alt="Profile" style="display:none">
+    <div id="userAvatar" class="user-avatar">👤</div>
+
+    <h2>Welcome 🎉</h2>
+    <p id="userName" style="font-weight:bold; margin:4px 0;"></p>
+    <p id="userEmail" style="opacity:0.7; font-size:14px; margin:4px 0;"></p>
+
+    <button class="btn-login" onclick="logout()">Logout</button>
+  </div>
+
+  <script>
+    const savedTheme = localStorage.getItem('theme') || 'light';
+    document.documentElement.setAttribute('data-theme', savedTheme);
+
+    function toggleTheme() {
+      const current = document.documentElement.getAttribute('data-theme');
+      const next = current === 'light' ? 'dark' : 'light';
+      document.documentElement.setAttribute('data-theme', next);
+      localStorage.setItem('theme', next);
+      document.getElementById('themeBtn').textContent = next === 'dark' ? '☀️' : '🌙';
+    }
+
+    document.getElementById('themeBtn').textContent = savedTheme === 'dark' ? '☀️' : '🌙';
+  </script>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

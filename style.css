@@ -1,0 +1,245 @@
+/* ===== CSS VARIABLES (Light / Dark) ===== */
+:root {
+  --bg-gradient: linear-gradient(135deg, #1e3c72, #2a5298);
+  --box-bg: rgba(255, 255, 255, 0.12);
+  --text-color: white;
+  --input-bg: rgba(255, 255, 255, 0.9);
+  --input-color: #333;
+  --hr-color: rgba(255,255,255,0.2);
+}
+
+[data-theme="dark"] {
+  --bg-gradient: linear-gradient(135deg, #0d0d1f, #1a1a3e);
+  --box-bg: rgba(255, 255, 255, 0.06);
+  --text-color: #dce0ff;
+  --input-bg: rgba(255, 255, 255, 0.1);
+  --input-color: #fff;
+  --hr-color: rgba(255,255,255,0.1);
+}
+
+/* ===== BASE ===== */
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-family: 'Arial', sans-serif;
+  background: var(--bg-gradient);
+  transition: background 0.4s ease;
+}
+
+/* ===== 🌙 THEME TOGGLE ===== */
+.theme-toggle {
+  position: fixed !important;
+  top: 20px !important;
+  right: 20px !important;
+  width: 46px !important;
+  height: 46px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border-radius: 50% !important;
+  background: rgba(255, 255, 255, 0.2) !important;
+  backdrop-filter: blur(10px);
+  font-size: 20px;
+  border: 1px solid rgba(255,255,255,0.3) !important;
+  cursor: pointer;
+  z-index: 100;
+  transition: transform 0.3s, background 0.3s !important;
+}
+
+.theme-toggle:hover {
+  transform: scale(1.1) rotate(20deg) !important;
+  background: rgba(255,255,255,0.3) !important;
+}
+
+/* ===== ✨ LOADING OVERLAY ===== */
+.loader-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.55);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 999;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+  backdrop-filter: blur(4px);
+}
+
+.loader-overlay.active {
+  opacity: 1;
+  pointer-events: all;
+}
+
+.spinner {
+  width: 52px;
+  height: 52px;
+  border: 5px solid rgba(255, 255, 255, 0.25);
+  border-top-color: white;
+  border-radius: 50%;
+  animation: spin 0.75s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* ===== GLASS CARD ===== */
+.box {
+  background: var(--box-bg);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  padding: 36px 30px;
+  border-radius: 24px;
+  width: 320px;
+  text-align: center;
+  color: var(--text-color);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+  animation: fadeIn 0.5s ease;
+}
+
+/* ===== 👤 PROFILE IMAGE ===== */
+.profile-img {
+  width: 82px;
+  height: 82px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 3px solid rgba(255, 255, 255, 0.5);
+  margin-bottom: 10px;
+  animation: fadeIn 0.4s ease;
+}
+
+.user-avatar {
+  font-size: 62px;
+  margin-bottom: 8px;
+  line-height: 1;
+}
+
+/* ===== INPUTS ===== */
+input[type="email"],
+input[type="password"] {
+  width: 100%;
+  padding: 11px 14px;
+  margin: 8px 0;
+  border-radius: 12px;
+  border: none;
+  background: var(--input-bg);
+  color: var(--input-color);
+  font-size: 14px;
+  outline: none;
+  transition: box-shadow 0.2s;
+}
+
+input[type="email"]:focus,
+input[type="password"]:focus {
+  box-shadow: 0 0 0 3px rgba(100, 160, 255, 0.5);
+}
+
+/* ===== 🔐 REMEMBER ME ===== */
+.remember-me {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  text-align: left;
+  font-size: 13px;
+  color: var(--text-color);
+  margin: 6px 2px;
+}
+
+.remember-me input[type="checkbox"] {
+  width: 15px;
+  height: 15px;
+  margin: 0;
+  padding: 0;
+  accent-color: #4f8ef7;
+  cursor: pointer;
+}
+
+.remember-me label {
+  cursor: pointer;
+  opacity: 0.85;
+}
+
+/* ===== BUTTONS ===== */
+button {
+  width: 100%;
+  padding: 11px;
+  margin-top: 10px;
+  border-radius: 12px;
+  border: none;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 600;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+button:hover {
+  transform: scale(1.04);
+  box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+}
+
+button:active {
+  transform: scale(0.98);
+}
+
+.btn-login {
+  background: linear-gradient(135deg, #4f8ef7, #1e5fd4);
+  color: white;
+}
+
+.btn-signup {
+  background: rgba(255,255,255,0.15);
+  color: white;
+  border: 1px solid rgba(255,255,255,0.3);
+}
+
+/* ===== GOOGLE BUTTON ===== */
+.google-btn {
+  background: white;
+  color: #333;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ===== HR ===== */
+hr {
+  border: none;
+  border-top: 1px solid var(--hr-color);
+  margin: 16px 0 6px;
+}
+
+/* ===== ANIMATION ===== */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(22px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ===== FOOTER ===== */
+footer {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  text-align: center;
+  padding: 18px 16px 20px;
+  font-size: 0.78rem;
+  color: #f5f5f5;
+  border-top: 1px solid rgba(255,255,255,0.07);
+  z-index: 1;
+}
+
+.visitor-box { margin-top: 8px; }

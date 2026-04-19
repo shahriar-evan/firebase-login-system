@@ -1,46 +1,292 @@
 <!DOCTYPE html>
-<html data-theme="light">
+<html data-theme="light" lang="en">
 <head>
-  <title>Dashboard</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AuthFlow — Dashboard</title>
+
+  <!-- PWA Support -->
+  <meta name="theme-color" content="#5b8ff9" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#1a1a2e"  media="(prefers-color-scheme: dark)">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="AuthFlow">
+  <meta name="description" content="AuthFlow — Secure Firebase Authentication">
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+
   <link rel="stylesheet" href="style.css">
 </head>
-<body>
+<body class="dashboard-body">
 
-  <!-- ✨ Loading Overlay -->
+  <!-- ===== Offline Banner ===== -->
+  <div class="offline-banner" id="offlineBanner">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="1" y1="1" x2="23" y2="23"/><path d="M16.72 11.06A10.94 10.94 0 0 1 19 12.55M5 12.55a10.94 10.94 0 0 1 5.17-2.39M10.71 5.05A16 16 0 0 1 22.56 9M1.42 9a15.91 15.91 0 0 1 4.7-2.88M8.53 16.11a6 6 0 0 1 6.95 0M12 20h.01"/></svg>
+    You're offline — changes may not be saved
+  </div>
+
+  <!-- ===== Toast Notifications ===== -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- ===== Loading Overlay ===== -->
   <div class="loader-overlay" id="loader">
     <div class="spinner"></div>
   </div>
 
-  <!-- 🌙 Theme Toggle -->
-  <button class="theme-toggle" id="themeBtn" onclick="toggleTheme()">🌙</button>
+  <!-- ===== Theme Toggle ===== -->
+  <button class="theme-toggle" id="themeBtn" onclick="toggleTheme()" aria-label="Toggle dark/light mode">
+    <span id="themeIcon">🌙</span>
+  </button>
 
-  <div class="box">
+  <!-- ===== Animated Background Orbs ===== -->
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
 
-    <!-- 👤 Profile Image -->
-    <img id="userPhoto" class="profile-img" src="" alt="Profile" style="display:none">
-    <div id="userAvatar" class="user-avatar">👤</div>
-
-    <h2>Welcome 🎉</h2>
-    <p id="userName" style="font-weight:bold; margin:4px 0;"></p>
-    <p id="userEmail" style="opacity:0.7; font-size:14px; margin:4px 0;"></p>
-
-    <button class="btn-login" onclick="logout()">Logout</button>
+  <!-- ===== Delete Confirmation Modal ===== -->
+  <div class="modal-overlay hidden" id="deleteModal">
+    <div class="modal-card">
+      <div class="modal-icon">🗑️</div>
+      <div class="modal-title">Delete Account?</div>
+      <p class="modal-desc">
+        This action is <strong>permanent and cannot be undone</strong>.
+        All your data, login history, and profile information will be deleted forever.
+      </p>
+      <div class="modal-actions">
+        <button class="btn-cancel" onclick="closeDeleteModal()">Cancel</button>
+        <button class="btn-confirm-delete" onclick="confirmDeleteAccount()">Delete Forever</button>
+      </div>
+    </div>
   </div>
 
+  <!-- ===== Dashboard Content ===== -->
+  <div class="dashboard-wrapper">
+
+    <!-- ── Card 1: Profile ───────────────────────────────────── -->
+    <div class="dash-card">
+      <div class="profile-card">
+
+        <!-- Avatar -->
+        <div class="profile-avatar-wrap">
+          <!--
+            FIX: inline style="display:none" removed.
+            CSS rule: #userPhoto { display: none; } handles the initial hidden state.
+            JS then sets .style.display = 'block' when a photo URL is available.
+          -->
+          <img id="userPhoto" class="profile-img" src="" alt="Profile Photo">
+          <div id="userAvatar" class="user-avatar">👤</div>
+          <span class="online-dot" title="Online"></span>
+        </div>
+
+        <!-- Info -->
+        <div class="profile-info">
+          <h2 class="profile-name" id="userName">Loading…</h2>
+          <p  class="profile-email" id="userEmail"></p>
+          <div class="profile-chips">
+            <span id="verifiedBadge" class="chip">⏳ Checking…</span>
+            <span id="userProvider"  class="chip">—</span>
+          </div>
+        </div>
+
+        <!-- Action buttons -->
+        <div class="profile-actions">
+          <button class="btn-logout" onclick="logout()">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+            Sign Out
+          </button>
+        </div>
+
+      </div>
+    </div>
+    <!-- ── End Profile Card ─────────────────────────────────── -->
+
+
+    <!-- ── Card 2: Account Stats ─────────────────────────────── -->
+    <div class="dash-card">
+      <div class="section-header">
+        <div>
+          <div class="section-title">📊 Account Overview</div>
+          <div class="section-subtitle">Your session &amp; account details</div>
+        </div>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-icon">🕐</div>
+          <div class="stat-value" id="lastLogin">—</div>
+          <div class="stat-label">Last Sign In</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">🔐</div>
+          <div class="stat-value" id="providerLabel">—</div>
+          <div class="stat-label">Auth Method</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">📧</div>
+          <div class="stat-value" id="emailShort">—</div>
+          <div class="stat-label">Email</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">🌐</div>
+          <div class="stat-value" id="uidShort">—</div>
+          <div class="stat-label">User ID</div>
+        </div>
+      </div>
+    </div>
+    <!-- ── End Stats Card ───────────────────────────────────── -->
+
+
+    <!-- ── Card 3: Edit Profile ──────────────────────────────── -->
+    <div class="dash-card">
+      <div class="section-header">
+        <div>
+          <div class="section-title">✏️ Edit Profile</div>
+          <div class="section-subtitle">Update your display name or profile photo</div>
+        </div>
+      </div>
+
+      <div class="update-grid">
+        <div class="dash-field">
+          <label class="dash-label" for="updateName">Display Name</label>
+          <input class="dash-input" type="text" id="updateName" placeholder="Your full name" autocomplete="name">
+        </div>
+        <div class="dash-field">
+          <label class="dash-label" for="updatePhoto">Photo URL</label>
+          <input class="dash-input" type="url" id="updatePhoto" placeholder="https://example.com/photo.jpg">
+        </div>
+      </div>
+
+      <div class="update-actions">
+        <button class="btn-save" onclick="updateUserProfile()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+          Save Changes
+        </button>
+      </div>
+    </div>
+    <!-- ── End Edit Profile Card ─────────────────────────────── -->
+
+
+    <!-- ── Card 4: Device & Browser Info ────────────────────── -->
+    <div class="dash-card">
+      <div class="section-header">
+        <div>
+          <div class="section-title">💻 Current Device</div>
+          <div class="section-subtitle">Browser &amp; system information for this session</div>
+        </div>
+      </div>
+
+      <div class="device-grid">
+        <div class="device-chip">
+          <div class="device-chip-label">Browser</div>
+          <div class="device-chip-value" id="deviceBrowser">—</div>
+        </div>
+        <div class="device-chip">
+          <div class="device-chip-label">Operating System</div>
+          <div class="device-chip-value" id="deviceOS">—</div>
+        </div>
+        <div class="device-chip">
+          <div class="device-chip-label">Device Type</div>
+          <div class="device-chip-value" id="deviceType">—</div>
+        </div>
+        <div class="device-chip">
+          <div class="device-chip-label">Screen</div>
+          <div class="device-chip-value" id="deviceScreen">—</div>
+        </div>
+      </div>
+    </div>
+    <!-- ── End Device Card ──────────────────────────────────── -->
+
+
+    <!-- ── Card 5: Login History ─────────────────────────────── -->
+    <div class="dash-card">
+      <div class="section-header">
+        <div>
+          <div class="section-title">🕵️ Login History</div>
+          <div class="section-subtitle">Your 5 most recent sign-in events</div>
+        </div>
+      </div>
+
+      <div class="history-list" id="loginHistoryList">
+        <!-- Populated by app.js → loadLoginHistory() -->
+        <p class="no-history">Loading history…</p>
+      </div>
+    </div>
+    <!-- ── End Login History Card ─────────────────────────────── -->
+
+
+    <!-- ── Card 6: Danger Zone ───────────────────────────────── -->
+    <div class="dash-card danger-card">
+      <div class="section-header">
+        <div>
+          <div class="section-title">⚠️ Danger Zone</div>
+          <div class="section-subtitle">Irreversible account actions</div>
+        </div>
+      </div>
+
+      <p class="danger-description">
+        Exporting your data gives you a JSON file with all your profile and login history.
+        Deleting your account is <strong>permanent</strong> — all data will be erased and cannot be recovered.
+      </p>
+
+      <div class="danger-actions">
+        <button class="btn-export" onclick="exportUserData()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          Export My Data
+        </button>
+        <button class="btn-danger" onclick="deleteAccount()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+          Delete Account
+        </button>
+      </div>
+    </div>
+    <!-- ── End Danger Zone Card ──────────────────────────────── -->
+
+  </div>
+  <!-- ===== End Dashboard Wrapper ===== -->
+
+  <footer>
+    <p>© 2026 shahriarevan.com | All Rights Reserved</p>
+  </footer>
+
   <script>
+    /* ============================================================
+       Inline Script — theme (runs before module, avoids flash)
+       ============================================================ */
+
+    // Apply saved theme before paint
     const savedTheme = localStorage.getItem('theme') || 'light';
     document.documentElement.setAttribute('data-theme', savedTheme);
+    document.getElementById('themeIcon').textContent = savedTheme === 'dark' ? '☀️' : '🌙';
 
     function toggleTheme() {
-      const current = document.documentElement.getAttribute('data-theme');
-      const next = current === 'light' ? 'dark' : 'light';
+      const next = document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
       document.documentElement.setAttribute('data-theme', next);
       localStorage.setItem('theme', next);
-      document.getElementById('themeBtn').textContent = next === 'dark' ? '☀️' : '🌙';
+      document.getElementById('themeIcon').textContent = next === 'dark' ? '☀️' : '🌙';
     }
 
-    document.getElementById('themeBtn').textContent = savedTheme === 'dark' ? '☀️' : '🌙';
+    // Button ripple effect
+    document.addEventListener('click', function (e) {
+      const btn = e.target.closest('.btn-save, .btn-logout, .btn-export, .btn-danger');
+      if (!btn) return;
+      const ripple = document.createElement('span');
+      ripple.className = 'ripple';
+      const rect = btn.getBoundingClientRect();
+      const size = Math.max(rect.width, rect.height);
+      ripple.style.cssText = `width:${size}px;height:${size}px;left:${e.clientX-rect.left-size/2}px;top:${e.clientY-rect.top-size/2}px`;
+      btn.appendChild(ripple);
+      setTimeout(() => ripple.remove(), 700);
+    });
+
+    // Prevent back navigation returning to dashboard after logout
+    // (Also handled in app.js via window.location.replace)
+    window.history.pushState(null, '', window.location.href);
+    window.addEventListener('popstate', function () {
+      window.history.pushState(null, '', window.location.href);
+    });
   </script>
+
+  <!-- Firebase Module -->
   <script type="module" src="app.js"></script>
 </body>
 </html>

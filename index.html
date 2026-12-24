@@ -2,446 +2,69 @@
 <html data-theme="light" lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>AuthFlow — Sign In</title>
-
-  <!-- PWA Support -->
-  <meta name="theme-color" content="#5b8ff9" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#1a1a2e"  media="(prefers-color-scheme: dark)">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="AuthFlow">
-  <meta name="description" content="AuthFlow — Secure Firebase Authentication">
-  <link rel="manifest" href="manifest.json">
-  <link rel="apple-touch-icon" href="icons/icon-192.png">
-
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>AuthFlow: sign in</title>
+  <meta name="description" content="Email and Google sign-in with Firebase: verified accounts, sign-in history, password tools and full control of your data.">
+  <meta name="theme-color" content="#0d3a33">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="manifest" href="manifest.webmanifest">
+  <script>try { document.documentElement.dataset.theme = localStorage.getItem("theme") || "light"; } catch { /* storage blocked */ }</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,500&family=Hanken+Grotesk:wght@400..700&display=swap">
   <link rel="stylesheet" href="style.css">
 </head>
-<body>
+<body class="gate">
+  <p class="offline" id="offline" hidden>You are offline. Signing in needs a connection.</p>
+  <aside class="note">
+    <canvas id="art" aria-hidden="true"></canvas>
+    <a class="brand" href="./">AuthFlow</a>
+    <div class="say"><p class="big">No two accounts look the same.</p><p>This pattern is drawn from your email. A stronger password adds more lines.</p></div>
+  </aside>
 
-  <!-- ===== Offline Banner ===== -->
-  <div class="offline-banner" id="offlineBanner">
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="1" y1="1" x2="23" y2="23"/><path d="M16.72 11.06A10.94 10.94 0 0 1 19 12.55M5 12.55a10.94 10.94 0 0 1 5.17-2.39M10.71 5.05A16 16 0 0 1 22.56 9M1.42 9a15.91 15.91 0 0 1 4.7-2.88M8.53 16.11a6 6 0 0 1 6.95 0M12 20h.01"/></svg>
-    You're offline — sign-in is unavailable
-  </div>
+  <main>
+    <div class="top"><a class="brand small" href="./">AuthFlow</a><button class="icon" id="theme" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.500"/><path d="M12 3.500a8.500 8.500 0 0 1 0 17z" fill="currentColor"/></svg></button></div>
+    <div class="sheet">
+      <h1 id="title">Sign in</h1>
+      <p class="lead" id="lead">Welcome back.</p>
+      <p class="caps" id="caps" role="status" hidden>Caps Lock is on.</p>
 
-  <!-- ===== Toast Notifications ===== -->
-  <div class="toast-container" id="toastContainer"></div>
-
-  <!-- ===== Loading Overlay ===== -->
-  <div class="loader-overlay" id="loader">
-    <div class="spinner"></div>
-  </div>
-
-  <!-- ===== Theme Toggle ===== -->
-  <button class="theme-toggle" id="themeBtn" onclick="toggleTheme()" aria-label="Toggle dark/light mode">
-    <span id="themeIcon">🌙</span>
-  </button>
-
-  <!-- ===== Animated Background Orbs ===== -->
-  <div class="orb orb-1"></div>
-  <div class="orb orb-2"></div>
-  <div class="orb orb-3"></div>
-
-  <!-- ===== Auth Card ===== -->
-  <div class="auth-wrapper">
-    <div class="auth-card">
-
-      <!-- Brand -->
-      <div class="brand">
-        <div class="brand-icon">⚡</div>
-        <span class="brand-name">AuthFlow</span>
+      <div id="others">
+        <button class="btn line" id="google" type="button"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="#4285F4" d="M22.560 12.250c0-.78-.07-1.530-.2-2.250H12v4.260h5.920a5.060 5.060 0 0 1-2.200 3.320v2.770h3.570c2.080-1.920 3.270-4.740 3.270-8.100z"/><path fill="#34A853" d="M12 23c2.970 0 5.460-.98 7.280-2.660l-3.570-2.770c-.98.66-2.230 1.060-3.710 1.060-2.860 0-5.290-1.930-6.160-4.530H2.180v2.840A11 11 0 0 0 12 23z"/><path fill="#FBBC05" d="M5.840 14.090a6.600 6.600 0 0 1 0-4.180V7.070H2.180a11 11 0 0 0 0 9.860z"/><path fill="#EA4335" d="M12 5.380c1.620 0 3.060.56 4.210 1.640l3.150-3.150A11 11 0 0 0 2.180 7.070l3.660 2.840C6.710 7.310 9.140 5.380 12 5.380z"/></svg> Continue with Google</button>
+        <p class="or"><span>or use your email</span></p>
       </div>
 
-      <!-- Login / Signup Tabs -->
-      <div class="tab-switcher" id="tabSwitcher">
-        <button class="tab-btn active" id="loginTab"  onclick="switchTab('login')">Sign In</button>
-        <button class="tab-btn"        id="signupTab" onclick="switchTab('signup')">Sign Up</button>
-      </div>
+      <form id="signin" novalidate>
+        <div class="field"><label for="email">Email</label><input id="email" type="email" autocomplete="email" inputmode="email" required></div>
+        <div class="field"><label for="pass">Password</label><div class="pw"><input id="pass" type="password" autocomplete="current-password" required><button class="eye" type="button" data-for="pass" aria-label="Show password">Show</button></div></div>
+        <div class="split"><label class="check"><input id="remember" type="checkbox"> Keep me signed in</label><a href="#reset">Forgot password?</a></div>
+        <p class="error" id="signinError" role="alert"></p>
+        <button class="btn main" type="submit">Sign in</button>
+      </form>
 
+      <form id="create" novalidate hidden>
+        <div class="field"><label for="name">Name</label><input id="name" type="text" autocomplete="name" maxlength="60"></div>
+        <div class="field"><label for="newEmail">Email</label><input id="newEmail" type="email" autocomplete="email" inputmode="email" required></div>
+        <div class="field"><label for="newPass">Password</label><div class="pw"><input id="newPass" type="password" autocomplete="new-password" required><button class="eye" type="button" data-for="newPass" aria-label="Show password">Show</button></div><div class="meter" id="newPassMeter"></div></div>
+        <p class="error" id="createError" role="alert"></p>
+        <button class="btn main" type="submit">Create account</button>
+        <p class="fine">Your name, email and sign-in history are kept in Firebase. You can download or delete them at any time.</p>
+      </form>
 
-      <!-- ===================== LOGIN FORM ===================== -->
-      <div class="form-view" id="loginForm">
+      <form id="reset" novalidate hidden>
+        <div class="field"><label for="resetEmail">Email</label><input id="resetEmail" type="email" autocomplete="email" inputmode="email" required></div>
+        <p class="error" id="resetError" role="alert"></p>
+        <button class="btn main" type="submit">Send reset link</button>
+      </form>
 
-        <!-- Email -->
-        <div class="input-group">
-          <input type="email" id="loginEmail" placeholder=" " autocomplete="email">
-          <label for="loginEmail">Email Address</label>
-          <span class="validation-msg" id="loginEmailMsg"></span>
-        </div>
+      <div class="done" id="done" hidden><p id="doneText"></p><a class="btn main" href="#signin">Back to sign in</a></div>
 
-        <!-- Password + eye toggle -->
-        <div class="input-group">
-          <input type="password" id="loginPassword" placeholder=" " autocomplete="current-password">
-          <label for="loginPassword">Password</label>
-          <button type="button" class="eye-btn" onclick="togglePassword('loginPassword', this)" aria-label="Show/hide password">
-            <svg viewBox="0 0 24 24" class="eye-icon eye-open"><path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/></svg>
-            <!-- FIX: inline style removed — .eye-closed { display:none } now in style.css -->
-            <svg viewBox="0 0 24 24" class="eye-icon eye-closed"><path d="M12 7c2.76 0 5 2.24 5 5 0 .65-.13 1.26-.36 1.83l2.92 2.92c1.51-1.26 2.7-2.89 3.43-4.75-1.73-4.39-6-7.5-11-7.5-1.4 0-2.74.25-3.98.7l2.16 2.16C10.74 7.13 11.35 7 12 7zM2 4.27l2.28 2.28.46.46C3.08 8.3 1.78 10.02 1 12c1.73 4.39 6 7.5 11 7.5 1.55 0 3.03-.3 4.38-.84l.42.42L19.73 22 21 20.73 3.27 3 2 4.27zM7.53 9.8l1.55 1.55c-.05.21-.08.43-.08.65 0 1.66 1.34 3 3 3 .22 0 .44-.03.65-.08l1.55 1.55c-.67.33-1.41.53-2.2.53-2.76 0-5-2.24-5-5 0-.79.2-1.53.53-2.2zm4.31-.78l3.15 3.15.02-.16c0-1.66-1.34-3-3-3l-.17.01z"/></svg>
-          </button>
-        </div>
-
-        <!-- Remember Me + Forgot Password -->
-        <div class="form-meta">
-          <label class="remember-check">
-            <input type="checkbox" id="rememberMe">
-            Remember me
-          </label>
-          <button type="button" class="link-btn" onclick="switchView('forgot')">Forgot password?</button>
-        </div>
-
-        <!-- Login Button -->
-        <button class="btn-primary" id="loginBtn" onclick="login()">
-          <span class="btn-text">Sign In</span>
-          <span class="btn-arrow">→</span>
-        </button>
-
-        <!-- Social Divider -->
-        <div class="divider"><span>or continue with</span></div>
-
-        <!-- Social Buttons -->
-        <div class="social-btns">
-          <button class="social-btn google-btn"   onclick="googleLogin()"   title="Sign in with Google">
-            <img src="https://www.svgrepo.com/show/475656/google-color.svg" alt="Google" width="18">
-            <span>Google</span>
-          </button>
-          <button class="social-btn github-btn"   onclick="githubLogin()"   title="Sign in with GitHub">
-            <svg viewBox="0 0 24 24" width="18" fill="#1a1a1a"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12z"/></svg>
-            <span>GitHub</span>
-          </button>
-          <button class="social-btn facebook-btn" onclick="facebookLogin()" title="Sign in with Facebook">
-            <svg viewBox="0 0 24 24" width="18" fill="#1877F2"><path d="M24 12.073C24 5.405 18.627 0 12 0S0 5.405 0 12.073C0 18.1 4.388 23.094 10.125 24v-8.437H7.078v-3.49h3.047V9.41c0-3.025 1.792-4.697 4.533-4.697 1.312 0 2.686.236 2.686.236v2.97h-1.513c-1.491 0-1.956.93-1.956 1.886v2.267h3.328l-.532 3.49h-2.796V24C19.612 23.094 24 18.1 24 12.073z"/></svg>
-            <span>Facebook</span>
-          </button>
-        </div>
-
-      </div>
-      <!-- =================== END LOGIN FORM =================== -->
-
-
-      <!-- ===================== SIGNUP FORM ===================== -->
-      <div class="form-view hidden" id="signupForm">
-
-        <!-- ── Multi-Step Indicator ─────────────────────────── -->
-        <div class="step-indicator">
-          <div class="step-dot active" id="stepDot1"><span>1</span></div>
-          <div class="step-track"><div class="step-track-fill" id="stepTrackFill"></div></div>
-          <div class="step-dot" id="stepDot2"><span>2</span></div>
-        </div>
-        <div class="step-labels">
-          <span class="step-label active" id="stepLabel1">Credentials</span>
-          <span class="step-label" id="stepLabel2">Profile</span>
-        </div>
-
-        <!-- ── STEP 1: Credentials ────────────────────────── -->
-        <div id="signupStep1">
-          <!-- Full Name -->
-          <div class="input-group">
-            <input type="text" id="signupName" placeholder=" " autocomplete="name" class="no-eye">
-            <label for="signupName">Full Name</label>
-          </div>
-
-          <!-- Email -->
-          <div class="input-group">
-            <input type="email" id="signupEmail" placeholder=" " autocomplete="email" class="no-eye">
-            <label for="signupEmail">Email Address</label>
-            <span class="validation-msg" id="signupEmailMsg"></span>
-          </div>
-
-          <!-- Password -->
-          <div class="input-group">
-            <input type="password" id="signupPassword" placeholder=" " autocomplete="new-password"
-                   oninput="checkPasswordStrength(this.value)">
-            <label for="signupPassword">Password</label>
-            <button type="button" class="eye-btn" onclick="togglePassword('signupPassword', this)" aria-label="Show/hide password">
-              <svg viewBox="0 0 24 24" class="eye-icon eye-open"><path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/></svg>
-              <svg viewBox="0 0 24 24" class="eye-icon eye-closed"><path d="M12 7c2.76 0 5 2.24 5 5 0 .65-.13 1.26-.36 1.83l2.92 2.92c1.51-1.26 2.7-2.89 3.43-4.75-1.73-4.39-6-7.5-11-7.5-1.4 0-2.74.25-3.98.7l2.16 2.16C10.74 7.13 11.35 7 12 7zM2 4.27l2.28 2.28.46.46C3.08 8.3 1.78 10.02 1 12c1.73 4.39 6 7.5 11 7.5 1.55 0 3.03-.3 4.38-.84l.42.42L19.73 22 21 20.73 3.27 3 2 4.27zM7.53 9.8l1.55 1.55c-.05.21-.08.43-.08.65 0 1.66 1.34 3 3 3 .22 0 .44-.03.65-.08l1.55 1.55c-.67.33-1.41.53-2.2.53-2.76 0-5-2.24-5-5 0-.79.2-1.53.53-2.2zm4.31-.78l3.15 3.15.02-.16c0-1.66-1.34-3-3-3l-.17.01z"/></svg>
-            </button>
-            <!-- Strength Meter -->
-            <div class="strength-meter">
-              <div class="strength-bar" id="strengthBar"></div>
-            </div>
-            <span class="strength-label" id="strengthLabel"></span>
-          </div>
-
-          <!-- Confirm Password -->
-          <div class="input-group">
-            <input type="password" id="signupConfirm" placeholder=" " autocomplete="new-password">
-            <label for="signupConfirm">Confirm Password</label>
-            <button type="button" class="eye-btn" onclick="togglePassword('signupConfirm', this)" aria-label="Show/hide password">
-              <svg viewBox="0 0 24 24" class="eye-icon eye-open"><path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/></svg>
-              <svg viewBox="0 0 24 24" class="eye-icon eye-closed"><path d="M12 7c2.76 0 5 2.24 5 5 0 .65-.13 1.26-.36 1.83l2.92 2.92c1.51-1.26 2.7-2.89 3.43-4.75-1.73-4.39-6-7.5-11-7.5-1.4 0-2.74.25-3.98.7l2.16 2.16C10.74 7.13 11.35 7 12 7zM2 4.27l2.28 2.28.46.46C3.08 8.3 1.78 10.02 1 12c1.73 4.39 6 7.5 11 7.5 1.55 0 3.03-.3 4.38-.84l.42.42L19.73 22 21 20.73 3.27 3 2 4.27zM7.53 9.8l1.55 1.55c-.05.21-.08.43-.08.65 0 1.66 1.34 3 3 3 .22 0 .44-.03.65-.08l1.55 1.55c-.67.33-1.41.53-2.2.53-2.76 0-5-2.24-5-5 0-.79.2-1.53.53-2.2zm4.31-.78l3.15 3.15.02-.16c0-1.66-1.34-3-3-3l-.17.01z"/></svg>
-            </button>
-            <span class="validation-msg" id="confirmMsg"></span>
-          </div>
-
-          <button class="btn-primary" onclick="goToStep2()">
-            <span class="btn-text">Next Step</span>
-            <span class="btn-arrow">→</span>
-          </button>
-        </div>
-        <!-- ── END STEP 1 ─────────────────────────────────── -->
-
-        <!-- ── STEP 2: Profile Setup ──────────────────────── -->
-        <div id="signupStep2" class="hidden">
-
-          <!-- Back to Step 1 -->
-          <div class="step2-back-row">
-            <button type="button" class="back-btn" onclick="goToStep1()">← Back</button>
-            <span class="step2-title">Profile Setup</span>
-          </div>
-
-          <!-- Username -->
-          <div class="input-group">
-            <input type="text" id="signupUsername" placeholder=" " autocomplete="username" class="no-eye"
-                   oninput="validateUsername(this.value)">
-            <label for="signupUsername">Username (optional)</label>
-            <span class="validation-msg" id="usernameMsg"></span>
-          </div>
-
-          <!-- Terms & Privacy Checkbox -->
-          <label class="terms-checkbox-row" for="termsCheck">
-            <input type="checkbox" id="termsCheck">
-            <span class="terms-custom-box"></span>
-            <span class="terms-text-inline">
-              I agree to the <a href="#" onclick="return false">Terms of Service</a> &amp; <a href="#" onclick="return false">Privacy Policy</a>
-            </span>
-          </label>
-
-          <!-- Create Account Button -->
-          <button class="btn-primary" onclick="signup()" style="margin-top:18px">
-            <span class="btn-text">Create Account</span>
-            <span class="btn-arrow">→</span>
-          </button>
-
-        </div>
-        <!-- ── END STEP 2 ─────────────────────────────────── -->
-
-      </div>
-      <!-- =================== END SIGNUP FORM =================== -->
-
-
-      <!-- ================ FORGOT PASSWORD VIEW ================= -->
-      <div class="form-view hidden" id="forgotForm">
-
-        <div class="back-header">
-          <button type="button" class="back-btn" onclick="switchView('login')">← Back</button>
-          <h3>Reset Password</h3>
-        </div>
-        <p class="sub-text">Enter your email and we'll send you a reset link.</p>
-
-        <div class="input-group">
-          <input type="email" id="resetEmail" placeholder=" " autocomplete="email" class="no-eye">
-          <label for="resetEmail">Email Address</label>
-        </div>
-
-        <button class="btn-primary" onclick="resetPassword()">
-          <span class="btn-text">Send Reset Link</span>
-          <span class="btn-arrow">→</span>
-        </button>
-
-      </div>
-      <!-- =============== END FORGOT PASSWORD VIEW ============== -->
-
+      <p class="swap" id="swap"></p>
+      <div class="demo" id="demoBox"><p><b>Just looking?</b> Open a sample account. No sign-up needed.</p><button class="btn line" id="demo" type="button">Try the demo</button></div>
     </div>
-  </div>
-  <!-- ===== End Auth Card ===== -->
-
-  <footer>
-    <p>© 2026 shahriarevan.com | All Rights Reserved</p>
-  </footer>
-
-  <script>
-    /* ============================================================
-       Inline Script — UI logic (no Firebase, runs before module)
-       ============================================================ */
-
-    // ── Apply saved theme before paint (avoids flash) ──────────
-    const savedTheme = localStorage.getItem('theme') || 'light';
-    document.documentElement.setAttribute('data-theme', savedTheme);
-    document.getElementById('themeIcon').textContent = savedTheme === 'dark' ? '☀️' : '🌙';
-
-    function toggleTheme() {
-      const next = document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
-      document.documentElement.setAttribute('data-theme', next);
-      localStorage.setItem('theme', next);
-      document.getElementById('themeIcon').textContent = next === 'dark' ? '☀️' : '🌙';
-    }
-
-    // ── Tab Switcher ──────────────────────────────────────────
-    function switchTab(tab) {
-      document.getElementById('loginForm').classList.toggle('hidden',  tab !== 'login');
-      document.getElementById('signupForm').classList.toggle('hidden', tab !== 'signup');
-      document.getElementById('forgotForm').classList.add('hidden');
-      document.getElementById('tabSwitcher').classList.remove('hidden');
-      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-      document.getElementById(tab + 'Tab').classList.add('active');
-      // Reset signup to step 1 when switching back
-      if (tab === 'signup') resetSignupSteps();
-    }
-
-    // ── View Switcher (forgot password) ──────────────────────
-    function switchView(view) {
-      if (view === 'forgot') {
-        document.getElementById('tabSwitcher').classList.add('hidden');
-        document.getElementById('loginForm').classList.add('hidden');
-        document.getElementById('signupForm').classList.add('hidden');
-        document.getElementById('forgotForm').classList.remove('hidden');
-      } else {
-        document.getElementById('tabSwitcher').classList.remove('hidden');
-        switchTab(view);
-      }
-    }
-
-    // ── Multi-Step Signup Helpers ─────────────────────────────
-    function resetSignupSteps() {
-      document.getElementById('signupStep1').classList.remove('hidden');
-      document.getElementById('signupStep2').classList.add('hidden');
-      const dot1 = document.getElementById('stepDot1');
-      const dot2 = document.getElementById('stepDot2');
-      const fill  = document.getElementById('stepTrackFill');
-      const lbl1  = document.getElementById('stepLabel1');
-      const lbl2  = document.getElementById('stepLabel2');
-      if (dot1)  { dot1.className  = 'step-dot active'; }
-      if (dot2)  { dot2.className  = 'step-dot'; }
-      if (fill)  { fill.style.width = '0%'; }
-      if (lbl1)  { lbl1.classList.add('active'); }
-      if (lbl2)  { lbl2.classList.remove('active'); }
-    }
-
-    // goToStep2 & goToStep1 are in app.js (need validation before advancing)
-    function goToStep1() {
-      document.getElementById('signupStep2').classList.add('hidden');
-      document.getElementById('signupStep1').classList.remove('hidden');
-      const dot1 = document.getElementById('stepDot1');
-      const dot2 = document.getElementById('stepDot2');
-      const fill  = document.getElementById('stepTrackFill');
-      const lbl1  = document.getElementById('stepLabel1');
-      const lbl2  = document.getElementById('stepLabel2');
-      if (dot1)  { dot1.className  = 'step-dot active'; }
-      if (dot2)  { dot2.className  = 'step-dot'; }
-      if (fill)  { fill.style.width = '0%'; }
-      if (lbl1)  { lbl1.classList.add('active'); }
-      if (lbl2)  { lbl2.classList.remove('active'); }
-    }
-
-    // ── Password Show / Hide ──────────────────────────────────
-    function togglePassword(inputId, btn) {
-      const input = document.getElementById(inputId);
-      const isPass = input.type === 'password';
-      input.type = isPass ? 'text' : 'password';
-      // FIX: uses CSS class to toggle, no inline styles needed
-      btn.querySelector('.eye-open').style.display  = isPass ? 'none'  : 'block';
-      btn.querySelector('.eye-closed').style.display = isPass ? 'block' : 'none';
-    }
-
-    // ── Password Strength Meter ───────────────────────────────
-    function checkPasswordStrength(val) {
-      const bar   = document.getElementById('strengthBar');
-      const label = document.getElementById('strengthLabel');
-      if (!bar) return;
-      let score = 0;
-      if (val.length >= 8)          score++;
-      if (/[A-Z]/.test(val))        score++;
-      if (/[0-9]/.test(val))        score++;
-      if (/[^A-Za-z0-9]/.test(val)) score++;
-      const classes = ['', 'weak', 'fair', 'good', 'strong'];
-      const labels  = ['', 'Weak', 'Fair', 'Good', 'Strong ✓'];
-      bar.className   = 'strength-bar ' + (classes[score] || '');
-      bar.style.width = val ? (score * 25) + '%' : '0';
-      label.textContent = val ? labels[score] : '';
-      label.className   = 'strength-label ' + (classes[score] || '');
-    }
-
-    // ── Username Format Validation (real-time) ────────────────
-    function validateUsername(val) {
-      const msg = document.getElementById('usernameMsg');
-      if (!msg) return;
-      if (!val) { msg.textContent = ''; msg.className = 'validation-msg'; return; }
-      if (val.length < 3) {
-        msg.textContent = '⚠ At least 3 characters required';
-        msg.className   = 'validation-msg error';
-      } else if (!/^[a-z0-9_]+$/i.test(val)) {
-        msg.textContent = '⚠ Letters, numbers, and underscores only';
-        msg.className   = 'validation-msg error';
-      } else if (val.length > 20) {
-        msg.textContent = '⚠ Maximum 20 characters';
-        msg.className   = 'validation-msg error';
-      } else {
-        msg.textContent = '✓ Looks good';
-        msg.className   = 'validation-msg success';
-      }
-    }
-
-    // ── Real-time Email Validation ────────────────────────────
-    document.getElementById('loginEmail').addEventListener('input', function () {
-      const msg = document.getElementById('loginEmailMsg');
-      if (!msg) return;
-      if (this.value && !/^\S+@\S+\.\S+$/.test(this.value)) {
-        msg.textContent = '⚠ Enter a valid email address';
-        msg.className   = 'validation-msg error';
-      } else {
-        msg.textContent = '';
-        msg.className   = 'validation-msg';
-      }
-    });
-
-    document.getElementById('signupEmail').addEventListener('input', function () {
-      const msg = document.getElementById('signupEmailMsg');
-      if (!msg) return;
-      if (this.value && !/^\S+@\S+\.\S+$/.test(this.value)) {
-        msg.textContent = '⚠ Enter a valid email address';
-        msg.className   = 'validation-msg error';
-      } else {
-        msg.textContent = '';
-        msg.className   = 'validation-msg';
-      }
-    });
-
-    // ── Confirm Password Match ────────────────────────────────
-    document.getElementById('signupConfirm').addEventListener('input', function () {
-      const pass = document.getElementById('signupPassword').value;
-      const msg  = document.getElementById('confirmMsg');
-      if (!msg) return;
-      if (this.value && this.value !== pass) {
-        msg.textContent = '⚠ Passwords do not match';
-        msg.className   = 'validation-msg error';
-      } else if (this.value && this.value === pass) {
-        msg.textContent = '✓ Passwords match';
-        msg.className   = 'validation-msg success';
-      } else {
-        msg.textContent = '';
-        msg.className   = 'validation-msg';
-      }
-    });
-
-    // ── Button Ripple Effect ──────────────────────────────────
-    document.addEventListener('click', function (e) {
-      const btn = e.target.closest('.btn-primary, .social-btn, .btn-logout, .btn-save');
-      if (!btn) return;
-      const ripple = document.createElement('span');
-      ripple.className = 'ripple';
-      const rect = btn.getBoundingClientRect();
-      const size = Math.max(rect.width, rect.height);
-      ripple.style.cssText = `width:${size}px;height:${size}px;left:${e.clientX-rect.left-size/2}px;top:${e.clientY-rect.top-size/2}px`;
-      btn.appendChild(ripple);
-      setTimeout(() => ripple.remove(), 700);
-    });
-
-    // ── Enter key submits active form ─────────────────────────
-    document.addEventListener('keydown', function (e) {
-      if (e.key !== 'Enter') return;
-      const forgotVisible  = !document.getElementById('forgotForm').classList.contains('hidden');
-      const signupVisible  = !document.getElementById('signupForm').classList.contains('hidden');
-      const step2Visible   = signupVisible && !document.getElementById('signupStep2')?.classList.contains('hidden');
-      if (forgotVisible)      { window.resetPassword  && window.resetPassword(); }
-      else if (step2Visible)  { window.signup          && window.signup(); }
-      else if (signupVisible) { window.goToStep2       && window.goToStep2(); }
-      else                    { window.login           && window.login(); }
-    });
-  </script>
-
-  <!-- Firebase Module -->
+    <footer>Built by <a href="https://shahriarevan.com">Shahriar Evan</a></footer>
+  </main>
+  <div id="toasts" role="status" aria-live="polite"></div>
   <script type="module" src="app.js"></script>
 </body>
 </html>

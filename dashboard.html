@@ -2,291 +2,76 @@
 <html data-theme="light" lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>AuthFlow — Dashboard</title>
-
-  <!-- PWA Support -->
-  <meta name="theme-color" content="#5b8ff9" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#1a1a2e"  media="(prefers-color-scheme: dark)">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="AuthFlow">
-  <meta name="description" content="AuthFlow — Secure Firebase Authentication">
-  <link rel="manifest" href="manifest.json">
-  <link rel="apple-touch-icon" href="icons/icon-192.png">
-
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>AuthFlow: your account</title>
+  <meta name="description" content="Email and Google sign-in with Firebase: verified accounts, sign-in history, password tools and full control of your data.">
+  <meta name="theme-color" content="#0d3a33">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="manifest" href="manifest.webmanifest">
+  <script>try { document.documentElement.dataset.theme = localStorage.getItem("theme") || "light"; } catch { /* storage blocked */ }</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,500&family=Hanken+Grotesk:wght@400..700&display=swap">
   <link rel="stylesheet" href="style.css">
 </head>
-<body class="dashboard-body">
+<body class="account">
+  <p class="offline" id="offline" hidden>You are offline. Changes cannot be saved.</p>
+  <p class="demobar" id="demoBar" hidden>Demo account with sample data. Changes stay in this tab. <button type="button" id="leaveDemo">Leave demo</button></p>
+  <header class="top wide"><a class="brand small" href="./">AuthFlow</a><div><button class="icon" id="theme" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.500"/><path d="M12 3.500a8.500 8.500 0 0 1 0 17z" fill="currentColor"/></svg></button><button class="btn line slim" id="out" type="button">Sign out</button></div></header>
 
-  <!-- ===== Offline Banner ===== -->
-  <div class="offline-banner" id="offlineBanner">
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="1" y1="1" x2="23" y2="23"/><path d="M16.72 11.06A10.94 10.94 0 0 1 19 12.55M5 12.55a10.94 10.94 0 0 1 5.17-2.39M10.71 5.05A16 16 0 0 1 22.56 9M1.42 9a15.91 15.91 0 0 1 4.7-2.88M8.53 16.11a6 6 0 0 1 6.95 0M12 20h.01"/></svg>
-    You're offline — changes may not be saved
-  </div>
+  <main id="app" aria-busy="true">
+    <section class="card id">
+      <canvas id="seal" aria-hidden="true"></canvas>
+      <div class="face" id="face" aria-hidden="true"></div>
+      <div class="who"><h1 id="uName">Loading</h1><p id="uEmail">&nbsp;</p><p class="tag" id="uTag"></p></div>
+      <dl><div><dt>Account number</dt><dd class="serial" id="uid">&nbsp;</dd></div><div><dt>Member since</dt><dd id="since">&nbsp;</dd></div></dl>
+    </section>
 
-  <!-- ===== Toast Notifications ===== -->
-  <div class="toast-container" id="toastContainer"></div>
-
-  <!-- ===== Loading Overlay ===== -->
-  <div class="loader-overlay" id="loader">
-    <div class="spinner"></div>
-  </div>
-
-  <!-- ===== Theme Toggle ===== -->
-  <button class="theme-toggle" id="themeBtn" onclick="toggleTheme()" aria-label="Toggle dark/light mode">
-    <span id="themeIcon">🌙</span>
-  </button>
-
-  <!-- ===== Animated Background Orbs ===== -->
-  <div class="orb orb-1"></div>
-  <div class="orb orb-2"></div>
-  <div class="orb orb-3"></div>
-
-  <!-- ===== Delete Confirmation Modal ===== -->
-  <div class="modal-overlay hidden" id="deleteModal">
-    <div class="modal-card">
-      <div class="modal-icon">🗑️</div>
-      <div class="modal-title">Delete Account?</div>
-      <p class="modal-desc">
-        This action is <strong>permanent and cannot be undone</strong>.
-        All your data, login history, and profile information will be deleted forever.
-      </p>
-      <div class="modal-actions">
-        <button class="btn-cancel" onclick="closeDeleteModal()">Cancel</button>
-        <button class="btn-confirm-delete" onclick="confirmDeleteAccount()">Delete Forever</button>
-      </div>
+    <div class="tabs" role="tablist" aria-label="Account sections">
+      <button role="tab" id="t-overview" aria-controls="overview">Overview</button><button role="tab" id="t-activity" aria-controls="activity">Activity</button><button role="tab" id="t-profile" aria-controls="profile">Profile</button><button role="tab" id="t-security" aria-controls="security">Security</button>
     </div>
-  </div>
 
-  <!-- ===== Dashboard Content ===== -->
-  <div class="dashboard-wrapper">
+    <section class="pane two" id="overview" role="tabpanel" aria-labelledby="t-overview">
+      <div class="card"><h2>Security check</h2><p class="sub" id="score"></p><ul class="checks" id="checks"></ul></div>
+      <div class="card"><h2>Sign-ins, last 14 days</h2><p class="sub" id="total"></p><div class="bars14" id="bars"></div><button class="link" type="button" data-go="activity">See all activity</button></div>
+    </section>
 
-    <!-- ── Card 1: Profile ───────────────────────────────────── -->
-    <div class="dash-card">
-      <div class="profile-card">
+    <section class="pane" id="activity" role="tabpanel" aria-labelledby="t-activity" hidden>
+      <div class="card"><div class="cardhead"><div><h2>Sign-in history</h2><p class="sub">Something you do not recognise? Change your password.</p></div>
+        <div class="pick"><label for="fDevice">Device</label><select id="fDevice"><option value="">All devices</option></select></div></div>
+        <ul class="log" id="log"></ul></div>
+    </section>
 
-        <!-- Avatar -->
-        <div class="profile-avatar-wrap">
-          <!--
-            FIX: inline style="display:none" removed.
-            CSS rule: #userPhoto { display: none; } handles the initial hidden state.
-            JS then sets .style.display = 'block' when a photo URL is available.
-          -->
-          <img id="userPhoto" class="profile-img" src="" alt="Profile Photo">
-          <div id="userAvatar" class="user-avatar">👤</div>
-          <span class="online-dot" title="Online"></span>
-        </div>
+    <section class="pane" id="profile" role="tabpanel" aria-labelledby="t-profile" hidden>
+      <form class="card narrow" id="profileForm" novalidate><h2>Your profile</h2>
+        <div class="field"><label for="pName">Name</label><input id="pName" type="text" autocomplete="name" maxlength="60"></div>
+        <div class="field"><label for="pUser">Username</label><input id="pUser" type="text" autocomplete="username" maxlength="20" aria-describedby="pUserHelp"><p class="help" id="pUserHelp">3 to 20 letters, numbers or underscores.</p></div>
+        <div class="field"><label for="pPhoto">Photo link</label><input id="pPhoto" type="url" inputmode="url" placeholder="https://"></div>
+        <p class="error" id="profileError" role="alert"></p><button class="btn main" type="submit">Save profile</button></form>
+    </section>
 
-        <!-- Info -->
-        <div class="profile-info">
-          <h2 class="profile-name" id="userName">Loading…</h2>
-          <p  class="profile-email" id="userEmail"></p>
-          <div class="profile-chips">
-            <span id="verifiedBadge" class="chip">⏳ Checking…</span>
-            <span id="userProvider"  class="chip">—</span>
-          </div>
-        </div>
-
-        <!-- Action buttons -->
-        <div class="profile-actions">
-          <button class="btn-logout" onclick="logout()">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
-            Sign Out
-          </button>
-        </div>
-
+    <section class="pane two" id="security" role="tabpanel" aria-labelledby="t-security" hidden>
+      <form class="card" id="passForm" novalidate><input class="acct" type="text" autocomplete="username" hidden><h2>Change password</h2>
+        <div class="field"><label for="oldPass">Current password</label><div class="pw"><input id="oldPass" type="password" autocomplete="current-password" required><button class="eye" type="button" data-for="oldPass" aria-label="Show password">Show</button></div></div>
+        <div class="field"><label for="nextPass">New password</label><div class="pw"><input id="nextPass" type="password" autocomplete="new-password" required><button class="eye" type="button" data-for="nextPass" aria-label="Show password">Show</button></div><div class="meter" id="nextPassMeter"></div></div>
+        <p class="error" id="passError" role="alert"></p><button class="btn main" type="submit">Change password</button></form>
+      <div class="card" id="googleNote" hidden><h2>Password</h2><p>You sign in with Google, so your password is managed in your Google account.</p></div>
+      <div class="stack">
+        <div class="card"><h2>Automatic sign-out</h2><p class="sub">Signs you out of this browser when you stop using it.</p>
+          <div class="pick"><label for="idle">Sign out after</label><select id="idle"><option value="5">5 minutes</option><option value="15">15 minutes</option><option value="60">1 hour</option><option value="0">Never</option></select></div></div>
+        <div class="card"><h2>Your data</h2><p class="sub">Download everything this app stores about you.</p><button class="btn line" id="export" type="button">Download my data</button></div>
+        <div class="card danger"><h2>Delete account</h2><p class="sub">Removes your account, profile and history. This cannot be undone.</p><button class="btn red" id="askDelete" type="button">Delete account</button></div>
       </div>
-    </div>
-    <!-- ── End Profile Card ─────────────────────────────────── -->
+    </section>
+  </main>
 
-
-    <!-- ── Card 2: Account Stats ─────────────────────────────── -->
-    <div class="dash-card">
-      <div class="section-header">
-        <div>
-          <div class="section-title">📊 Account Overview</div>
-          <div class="section-subtitle">Your session &amp; account details</div>
-        </div>
-      </div>
-
-      <div class="stats-grid">
-        <div class="stat-card">
-          <div class="stat-icon">🕐</div>
-          <div class="stat-value" id="lastLogin">—</div>
-          <div class="stat-label">Last Sign In</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-icon">🔐</div>
-          <div class="stat-value" id="providerLabel">—</div>
-          <div class="stat-label">Auth Method</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-icon">📧</div>
-          <div class="stat-value" id="emailShort">—</div>
-          <div class="stat-label">Email</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-icon">🌐</div>
-          <div class="stat-value" id="uidShort">—</div>
-          <div class="stat-label">User ID</div>
-        </div>
-      </div>
-    </div>
-    <!-- ── End Stats Card ───────────────────────────────────── -->
-
-
-    <!-- ── Card 3: Edit Profile ──────────────────────────────── -->
-    <div class="dash-card">
-      <div class="section-header">
-        <div>
-          <div class="section-title">✏️ Edit Profile</div>
-          <div class="section-subtitle">Update your display name or profile photo</div>
-        </div>
-      </div>
-
-      <div class="update-grid">
-        <div class="dash-field">
-          <label class="dash-label" for="updateName">Display Name</label>
-          <input class="dash-input" type="text" id="updateName" placeholder="Your full name" autocomplete="name">
-        </div>
-        <div class="dash-field">
-          <label class="dash-label" for="updatePhoto">Photo URL</label>
-          <input class="dash-input" type="url" id="updatePhoto" placeholder="https://example.com/photo.jpg">
-        </div>
-      </div>
-
-      <div class="update-actions">
-        <button class="btn-save" onclick="updateUserProfile()">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
-          Save Changes
-        </button>
-      </div>
-    </div>
-    <!-- ── End Edit Profile Card ─────────────────────────────── -->
-
-
-    <!-- ── Card 4: Device & Browser Info ────────────────────── -->
-    <div class="dash-card">
-      <div class="section-header">
-        <div>
-          <div class="section-title">💻 Current Device</div>
-          <div class="section-subtitle">Browser &amp; system information for this session</div>
-        </div>
-      </div>
-
-      <div class="device-grid">
-        <div class="device-chip">
-          <div class="device-chip-label">Browser</div>
-          <div class="device-chip-value" id="deviceBrowser">—</div>
-        </div>
-        <div class="device-chip">
-          <div class="device-chip-label">Operating System</div>
-          <div class="device-chip-value" id="deviceOS">—</div>
-        </div>
-        <div class="device-chip">
-          <div class="device-chip-label">Device Type</div>
-          <div class="device-chip-value" id="deviceType">—</div>
-        </div>
-        <div class="device-chip">
-          <div class="device-chip-label">Screen</div>
-          <div class="device-chip-value" id="deviceScreen">—</div>
-        </div>
-      </div>
-    </div>
-    <!-- ── End Device Card ──────────────────────────────────── -->
-
-
-    <!-- ── Card 5: Login History ─────────────────────────────── -->
-    <div class="dash-card">
-      <div class="section-header">
-        <div>
-          <div class="section-title">🕵️ Login History</div>
-          <div class="section-subtitle">Your 5 most recent sign-in events</div>
-        </div>
-      </div>
-
-      <div class="history-list" id="loginHistoryList">
-        <!-- Populated by app.js → loadLoginHistory() -->
-        <p class="no-history">Loading history…</p>
-      </div>
-    </div>
-    <!-- ── End Login History Card ─────────────────────────────── -->
-
-
-    <!-- ── Card 6: Danger Zone ───────────────────────────────── -->
-    <div class="dash-card danger-card">
-      <div class="section-header">
-        <div>
-          <div class="section-title">⚠️ Danger Zone</div>
-          <div class="section-subtitle">Irreversible account actions</div>
-        </div>
-      </div>
-
-      <p class="danger-description">
-        Exporting your data gives you a JSON file with all your profile and login history.
-        Deleting your account is <strong>permanent</strong> — all data will be erased and cannot be recovered.
-      </p>
-
-      <div class="danger-actions">
-        <button class="btn-export" onclick="exportUserData()">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-          Export My Data
-        </button>
-        <button class="btn-danger" onclick="deleteAccount()">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
-          Delete Account
-        </button>
-      </div>
-    </div>
-    <!-- ── End Danger Zone Card ──────────────────────────────── -->
-
-  </div>
-  <!-- ===== End Dashboard Wrapper ===== -->
-
-  <footer>
-    <p>© 2026 shahriarevan.com | All Rights Reserved</p>
-  </footer>
-
-  <script>
-    /* ============================================================
-       Inline Script — theme (runs before module, avoids flash)
-       ============================================================ */
-
-    // Apply saved theme before paint
-    const savedTheme = localStorage.getItem('theme') || 'light';
-    document.documentElement.setAttribute('data-theme', savedTheme);
-    document.getElementById('themeIcon').textContent = savedTheme === 'dark' ? '☀️' : '🌙';
-
-    function toggleTheme() {
-      const next = document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
-      document.documentElement.setAttribute('data-theme', next);
-      localStorage.setItem('theme', next);
-      document.getElementById('themeIcon').textContent = next === 'dark' ? '☀️' : '🌙';
-    }
-
-    // Button ripple effect
-    document.addEventListener('click', function (e) {
-      const btn = e.target.closest('.btn-save, .btn-logout, .btn-export, .btn-danger');
-      if (!btn) return;
-      const ripple = document.createElement('span');
-      ripple.className = 'ripple';
-      const rect = btn.getBoundingClientRect();
-      const size = Math.max(rect.width, rect.height);
-      ripple.style.cssText = `width:${size}px;height:${size}px;left:${e.clientX-rect.left-size/2}px;top:${e.clientY-rect.top-size/2}px`;
-      btn.appendChild(ripple);
-      setTimeout(() => ripple.remove(), 700);
-    });
-
-    // Prevent back navigation returning to dashboard after logout
-    // (Also handled in app.js via window.location.replace)
-    window.history.pushState(null, '', window.location.href);
-    window.addEventListener('popstate', function () {
-      window.history.pushState(null, '', window.location.href);
-    });
-  </script>
-
-  <!-- Firebase Module -->
-  <script type="module" src="app.js"></script>
+  <dialog id="del"><form id="delForm" novalidate><input class="acct" type="text" autocomplete="username" hidden><h2>Delete your account?</h2><p>Your account, profile and sign-in history will be gone for good.</p>
+    <div id="delPassBox"><div class="field"><label for="delPass">Your password</label><div class="pw"><input id="delPass" type="password" autocomplete="current-password" required><button class="eye" type="button" data-for="delPass" aria-label="Show password">Show</button></div></div></div>
+    <div class="field"><label for="delWord">Type DELETE to confirm</label><input id="delWord" type="text" autocomplete="off" autocapitalize="characters"></div>
+    <p class="error" id="delError" role="alert"></p><div class="row"><button class="btn line" type="button" id="keep">Keep account</button><button class="btn red" type="submit">Delete account</button></div></form></dialog>
+  <dialog id="idleBox"><h2>Still there?</h2><p>You will be signed out in <b id="left">60</b> seconds.</p><div class="row"><button class="btn main" id="stay" type="button">Stay signed in</button></div></dialog>
+  <footer>Built by <a href="https://shahriarevan.com">Shahriar Evan</a></footer>
+  <div id="toasts" role="status" aria-live="polite"></div>
+  <script type="module" src="dashboard.js"></script>
 </body>
 </html>
